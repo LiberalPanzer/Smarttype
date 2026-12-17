@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<meta name="description" content="SmartType — kişisel yazı araçları, çeviri ve pano.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SmartType</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1320;--panel:#171f30;--panel2:#202b40;--line:#2a3850;--text:#f4f6fb;--muted:#9aa8bd;--blue:#8eb8ff;--blue2:#477fda;--green:#83d6b0;--red:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2941 0,#0e1320 48%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,textarea,input,select{font:inherit}button{cursor:pointer;border:0;color:inherit}
+.app{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 24px}.brand{display:flex;gap:11px;align-items:center}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#9bc5ff,#477fda);display:grid;place-items:center;color:#101a2c;font-size:23px;font-weight:800;box-shadow:0 8px 24px #477fda40}.brand h1{font-size:20px;margin:0;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.iconbtn{background:var(--panel);border:1px solid var(--line);width:42px;height:42px;border-radius:14px;font-size:18px}
+h2{font-size:27px;letter-spacing:-.8px;margin:0 0 7px}.sub{color:var(--muted);margin:0 0 22px;line-height:1.5}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tool{background:linear-gradient(145deg,#1d2a40,#151d2d);border:1px solid var(--line);border-radius:20px;padding:17px;text-align:left;min-height:132px;transition:.15s}.tool:active{transform:scale(.98)}.tool .ico{font-size:24px;display:block;margin-bottom:16px}.tool b{display:block;font-size:15px;margin-bottom:5px}.tool span:last-child{font-size:12px;color:var(--muted);line-height:1.4}
+.card{background:#151d2c;border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:18px}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.cardhead b{font-size:15px}.linkbtn{background:none;color:var(--blue);padding:5px;font-size:13px}
+.view{display:none}.view.active{display:block}.back{background:none;color:var(--blue);padding:0;margin:2px 0 20px}.view h2{font-size:24px}
+label{display:block;color:var(--muted);font-size:12px;margin:13px 0 7px}textarea,input,select{width:100%;background:#0f1725;color:var(--text);border:1px solid #30405a;border-radius:13px;padding:13px;outline:none}textarea{min-height:145px;resize:vertical;line-height:1.5}textarea:focus,input:focus,select:focus{border-color:var(--blue)}
+.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.primary{background:linear-gradient(135deg,#8eb8ff,#5e91e4);color:#101a2a;font-weight:700;border-radius:13px;padding:13px 16px}.secondary{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px 14px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}.status{font-size:12px;color:var(--green);min-height:18px;margin-top:9px}
+.snippet{background:#101827;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:9px}.snippet p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;font-size:13px;line-height:1.5}.snippet .row{align-items:center}.snippet button{font-size:12px;padding:8px 10px;border-radius:9px;background:#26344b}.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.bottom{display:flex;justify-content:space-around;gap:5px;margin-top:22px;padding:10px 4px;background:#151d2ceF;border:1px solid var(--line);border-radius:17px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}.bottom button{background:none;color:var(--muted);font-size:11px;padding:6px 9px;border-radius:10px}.bottom button span{display:block;font-size:18px;margin-bottom:3px}.bottom button.active{color:var(--blue);background:#263750}
+small.muted{color:var(--muted)}
+@media(min-width:600px){.tools{grid-template-columns:repeat(4,1fr)}.tool{min-height:150px}.app{padding-top:34px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">S</div><div><h1>SmartType</h1><small>Yazıların için küçük bir yardımcı</small></div></div><button class="iconbtn" id="installBtn" aria-label="Ana ekrana ekle">＋</button></header>
+
+<main>
+<section class="view active" id="home">
+<h2>Merhaba 👋</h2><p class="sub">Bugün yazılarınla ne yapmak istersin?</p>
+<div class="tools">
+<button class="tool" data-open="translate"><span class="ico">🌐</span><b>Çeviri</b><span>Metinlerini farklı dillere çevir.</span></button>
+<button class="tool" data-open="clipboard"><span class="ico">📋</span><b>Pano</b><span>Sık kullandığın metinleri sakla.</span></button>
+<button class="tool" data-open="writer"><span class="ico">✨</span><b>Metin araçları</b><span>Kısalt, büyüt veya tonunu değiştir.</span></button>
+<button class="tool" data-open="spell"><span class="ico">✍️</span><b>Yazım desteği</b><span>Metnini kontrol et ve düzenle.</span></button>
+</div>
+<div class="card"><div class="cardhead"><b>Son kaydedilenler</b><button class="linkbtn" data-open="clipboard">Tümünü gör</button></div><div id="recent" class="empty">Henüz kayıtlı metin yok.</div></div>
+<p class="note">SmartType, Apple klavyesinin yerine geçmez ve başka uygulamalara araç çubuğu ekleyemez. Metinleri buradan hazırlayıp kopyalayarak istediğin uygulamaya yapıştırabilirsin.</p>
+</section>
+
+<section class="view" id="translate"><button class="back" data-open="home">← Ana sayfa</button><h2>Çeviri</h2><p class="sub">Metnini çevir, sonucu kopyala.</p>
+<label for="sourceLang">Kaynak dil</label><div class="row"><select id="sourceLang"><option value="tr">Türkçe</option><option value="en">İngilizce</option><option value="de">Almanca</option><option value="fr">Fransızca</option><option value="es">İspanyolca</option><option value="auto">Otomatik algıla</option></select><select id="targetLang"><option value="en">İngilizce</option><option value="tr">Türkçe</option><option value="de">Almanca</option><option value="fr">Fransızca</option><option value="es">İspanyolca</option></select></div>
+<label for="translateInput">Çevrilecek metin</label><textarea id="translateInput" placeholder="Çevirmek istediğin metni yaz..."></textarea><button class="primary" id="translateBtn" style="width:100%;margin-top:10px">Çevir</button>
+<label for="translateOutput">Çeviri sonucu</label><textarea id="translateOutput" placeholder="Çeviri burada görünecek..." readonly></textarea><div class="actions"><button class="secondary" id="copyTranslation">Sonucu kopyala</button><button class="secondary" id="saveTranslation">Panoya kaydet</button></div><div class="status" id="translateStatus"></div><p class="note">Çeviri, MyMemory'nin ücretsiz herkese açık servisi üzerinden yapılır. Kullanım sınırları olabilir; gönderdiğin metin üçüncü taraf servise iletilir. Hassas bilgiler yazma.</p>
+</section>
+
+<section class="view" id="clipboard"><button class="back" data-open="home">← Ana sayfa</button><h2>Panom</h2><p class="sub">Sık kullandığın metinleri burada sakla.</p>
+<label for="snippetInput">Yeni kayıt</label><textarea id="snippetInput" placeholder="Kaydetmek istediğin metni yaz..." style="min-height:100px"></textarea><button class="primary" id="addSnippet" style="width:100%;margin-top:10px">＋ Panoya kaydet</button><div id="snippetList"></div><p class="note">Bu pano, yalnızca buraya kendin eklediğin kayıtları saklar. iPhone'da başka uygulamalarda kopyaladığın her şeyi otomatik takip edemez.</p>
+</section>
+
+<section class="view" id="writer"><button class="back" data-open="home">← Ana sayfa</button><h2>Metin araçları</h2><p class="sub">Metnini hızlıca dönüştür.</p>
+<label for="writerInput">Metnin</label><textarea id="writerInput" placeholder="Düzenlemek istediğin metni buraya yaz..."></textarea>
+<div class="actions"><button class="secondary" data-transform="upper">BÜYÜK HARF</button><button class="secondary" data-transform="lower">küçük harf</button><button class="secondary" data-transform="title">Baş Harfleri Büyüt</button><button class="secondary" data-transform="trim">Boşlukları temizle</button><button class="secondary" data-transform="short">Kısalt</button></div>
+<label for="writerOutput">Sonuç</label><textarea id="writerOutput" placeholder="Dönüştürülmüş metin..." readonly></textarea><div class="actions"><button class="secondary" id="copyWriter">Sonucu kopyala</button><button class="secondary" id="saveWriter">Panoya kaydet</button></div><div class="status" id="writerStatus"></div><p class="note">Bu sürümde araçlar cihaz üzerinde çalışan temel metin işlemleridir. Gerçek yapay zekâ ile yeniden yazma özelliği henüz bağlı değil.</p>
+</section>
+
+<section class="view" id="spell"><button class="back" data-open="home">← Ana sayfa</button><h2>Yazım desteği</h2><p class="sub">Metnini düzenleyip kopyalayabilirsin.</p>
+<label for="spellInput">Metnin</label><textarea id="spellInput" placeholder="Kontrol etmek istediğin metni yaz..."></textarea><div class="actions"><button class="secondary" id="tidyText">Boşluk ve noktalama düzenle</button><button class="secondary" id="copySpell">Metni kopyala</button></div><div class="status" id="spellStatus"></div><p class="note">Bu araç temel biçimlendirme yapar; henüz kapsamlı Türkçe dilbilgisi denetimi değildir.</p>
+</section>
+
+<section class="view" id="settings"><button class="back" data-open="home">← Ana sayfa</button><h2>Ayarlar</h2><p class="sub">SmartType hakkında.</p><div class="card"><b>SmartType — ilk sürüm</b><p class="note">Kayıtlar bu tarayıcının yerel depolamasında tutulur. Safari geçmişini veya site verilerini silersen kayıtların silinebilir.</p><button class="secondary" id="clearData">Tüm kayıtları sil</button></div></section>
+</main>
+<nav class="bottom">
+<button class="active" data-open="home"><span>⌂</span>Ana sayfa</button>
+<button data-open="translate"><span>文</span>Çeviri</button>
+<button data-open="clipboard"><span>▤</span>Pano</button>
+<button data-open="settings"><span>⚙</span>Ayarlar</button>
+</nav>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const views=$$('.view');
+function openView(id){views.forEach(v=>v.classList.toggle('active',v.id===id));$$('[data-open]').forEach(b=>b.classList.toggle('active',b.dataset.open===id));window.scrollTo(0,0);if(id==='clipboard')renderSnippets();if(id==='home')renderRecent();}
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.open)));
+const getSnippets=()=>{try{return JSON.parse(localStorage.getItem('smarttype_snippets')||'[]')}catch{return[]}};
+function setSnippets(a){localStorage.setItem('smarttype_snippets',JSON.stringify(a));renderSnippets();renderRecent()}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function copyText(t,statusEl){if(!t.trim()){if(statusEl)statusEl.textContent='Önce bir metin gir.';return}try{await navigator.clipboard.writeText(t);if(statusEl)statusEl.textContent='Kopyalandı. İstediğin yere yapıştırabilirsin.'}catch{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();if(statusEl)statusEl.textContent='Kopyalama denendi.'}}
+function addSnippet(text){if(!text.trim())return;const a=getSnippets();a.unshift({id:Date.now(),text:text.trim()});setSnippets(a.slice(0,100))}
+function renderSnippets(){const a=getSnippets();$('#snippetList').innerHTML=a.length?a.map(x=>`<div class="snippet"><p>${esc(x.text)}</p><div class="row"><button data-copy="${x.id}">Kopyala</button><button data-delete="${x.id}">Sil</button></div></div>`).join(''):'<div class="empty">Henüz kayıt yok. İlk metnini yukarıdan ekle.</div>';$$('[data-copy]').forEach(b=>b.onclick=()=>{const x=getSnippets().find(x=>x.id==b.dataset.copy);if(x)copyText(x.text)});$$('[data-delete]').forEach(b=>b.onclick=()=>setSnippets(getSnippets().filter(x=>x.id!=b.dataset.delete)))}
+function renderRecent(){const a=getSnippets().slice(0,2);$('#recent').innerHTML=a.length?a.map(x=>`<div class="snippet"><p>${esc(x.text)}</p><button data-recent-copy="${x.id}">Kopyala</button></div>`).join(''):'Henüz kayıtlı metin yok.';$$('[data-recent-copy]').forEach(b=>b.onclick=()=>{const x=getSnippets().find(x=>x.id==b.dataset.recentCopy);if(x)copyText(x.text)})}
+$('#addSnippet').onclick=()=>{addSnippet($('#snippetInput').value);$('#snippetInput').value=''};
+$('#translateBtn').onclick=async()=>{const q=$('#translateInput').value.trim(),from=$('#sourceLang').value,to=$('#targetLang').value,st=$('#translateStatus');if(!q){st.textContent='Çevirmek için metin yaz.';return}if(from===to){$('#translateOutput').value=q;st.textContent='Kaynak ve hedef dil aynı.';return}st.textContent='Çevriliyor…';$('#translateBtn').disabled=true;try{const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+encodeURIComponent((from==='auto'?'tr':from)+'|'+to);const r=await fetch(url);if(!r.ok)throw Error('Servise ulaşılamadı');const d=await r.json();if(d.responseStatus!==200)throw Error(d.responseDetails||'Çeviri yapılamadı');$('#translateOutput').value=d.responseData.translatedText;st.textContent='Çeviri tamamlandı.'}catch(e){st.textContent='Çeviri şu anda yapılamadı. Bağlantını veya metin uzunluğunu kontrol et.'}finally{$('#translateBtn').disabled=false}};
+$('#copyTranslation').onclick=()=>copyText($('#translateOutput').value,$('#translateStatus'));$('#saveTranslation').onclick=()=>{addSnippet($('#translateOutput').value);$('#translateStatus').textContent='Çeviri panoya kaydedildi.'};
+$$('[data-transform]').forEach(b=>b.onclick=()=>{const t=$('#writerInput').value,op=b.dataset.transform;let out=t;if(op==='upper')out=t.toLocaleUpperCase('tr-TR');if(op==='lower')out=t.toLocaleLowerCase('tr-TR');if(op==='title')out=t.toLocaleLowerCase('tr-TR').replace(/(^|[\s.!?])(\p{L})/gu,(m,a,c)=>a+c.toLocaleUpperCase('tr-TR'));if(op==='trim')out=t.replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').trim();if(op==='short')out=t.split(/(?<=[.!?])\s+/).slice(0,2).join(' ');$('#writerOutput').value=out;$('#writerStatus').textContent='Dönüştürme tamamlandı.'});
+$('#copyWriter').onclick=()=>copyText($('#writerOutput').value,$('#writerStatus'));$('#saveWriter').onclick=()=>{addSnippet($('#writerOutput').value);$('#writerStatus').textContent='Metin panoya kaydedildi.'};
+$('#tidyText').onclick=()=>{const el=$('#spellInput');el.value=el.value.replace(/[ \t]+/g,' ').replace(/\s+([,.;!?])/g,'$1').replace(/([,.;!?])([^\s\n])/g,'$1 $2').trim();$('#spellStatus').textContent='Temel biçimlendirme tamamlandı.'};$('#copySpell').onclick=()=>copyText($('#spellInput').value,$('#spellStatus'));
+$('#clearData').onclick=()=>{if(confirm('Kaydettiğin tüm metinler silinsin mi?')){localStorage.removeItem('smarttype_snippets');renderSnippets();renderRecent()}};
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});$('#installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else alert('Safari’de Paylaş düğmesine basıp “Ana Ekrana Ekle” seçeneğini kullan.');};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+renderRecent();
+</script>
+</body></html>

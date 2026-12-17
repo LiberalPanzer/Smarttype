@@ -1,0 +1,9 @@
+{
+  "name": "SmartType - Yazı Asistanı",
+  "short_name": "SmartType",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e1320",
+  "theme_color": "#101522",
+  "description": "Kişisel yazı araçları, çeviri ve pano."
+}
