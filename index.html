@@ -56,6 +56,19 @@ small.muted{color:var(--muted)}
 <section class="view" id="writer"><button class="back" data-open="home">← Ana sayfa</button><h2>Metin araçları</h2><p class="sub">Metnini hızlıca dönüştür.</p>
 <label for="writerInput">Metnin</label><textarea id="writerInput" placeholder="Düzenlemek istediğin metni buraya yaz..."></textarea>
 <div class="actions"><button class="secondary" data-transform="upper">BÜYÜK HARF</button><button class="secondary" data-transform="lower">küçük harf</button><button class="secondary" data-transform="title">Baş Harfleri Büyüt</button><button class="secondary" data-transform="trim">Boşlukları temizle</button><button class="secondary" data-transform="short">Kısalt</button></div>
+<div class="actions">
+<button class="secondary" id="aiRewrite">✨ Daha akıcı yaz</button>
+<button class="secondary" id="aiShort">📝 Yapay zekâ ile kısalt</button>
+<button class="secondary" id="aiReply">💬 Cevap öner</button>
+</div>
+<label for="aiTone">Yazım tonu</label>
+<select id="aiTone">
+<option value="samimi">Samimi</option>
+<option value="resmi">Resmî</option>
+<option value="profesyonel">Profesyonel</option>
+<option value="romantik">Romantik</option>
+<option value="akademik">Akademik</option>
+</select>
 <label for="writerOutput">Sonuç</label><textarea id="writerOutput" placeholder="Dönüştürülmüş metin..." readonly></textarea><div class="actions"><button class="secondary" id="copyWriter">Sonucu kopyala</button><button class="secondary" id="saveWriter">Panoya kaydet</button></div><div class="status" id="writerStatus"></div><p class="note">Bu sürümde araçlar cihaz üzerinde çalışan temel metin işlemleridir. Gerçek yapay zekâ ile yeniden yazma özelliği henüz bağlı değil.</p>
 </section>
 
@@ -148,6 +161,36 @@ $$('[data-transform]').forEach(b=>b.onclick=()=>{const t=$('#writerInput').value
 $('#copyWriter').onclick=()=>copyText($('#writerOutput').value,$('#writerStatus'));$('#saveWriter').onclick=()=>{addSnippet($('#writerOutput').value);$('#writerStatus').textContent='Metin panoya kaydedildi.'};
 $('#tidyText').onclick=()=>{const el=$('#spellInput');el.value=el.value.replace(/[ \t]+/g,' ').replace(/\s+([,.;!?])/g,'$1').replace(/([,.;!?])([^\s\n])/g,'$1 $2').trim();$('#spellStatus').textContent='Temel biçimlendirme tamamlandı.'};$('#copySpell').onclick=()=>copyText($('#spellInput').value,$('#spellStatus'));
 $('#clearData').onclick=()=>{if(confirm('Kaydettiğin tüm metinler silinsin mi?')){localStorage.removeItem('smarttype_snippets');renderSnippets();renderRecent()}};
+async function runAIAction(action) {
+  const input = $('#writerInput').value.trim();
+  const status = $('#writerStatus');
+  const buttons = ['#aiRewrite', '#aiShort', '#aiReply'];
+
+  if (!input) {
+    status.textContent = 'Önce düzenlemek istediğin metni yaz.';
+    return;
+  }
+
+  buttons.forEach(id => $(id).disabled = true);
+  status.textContent = 'Yapay zekâ metnini hazırlıyor...';
+
+  try {
+    const result = await askAI(input, action, {
+      tone: $('#aiTone').value
+    });
+
+    $('#writerOutput').value = result;
+    status.textContent = 'İşlem tamamlandı.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    buttons.forEach(id => $(id).disabled = false);
+  }
+}
+
+$('#aiRewrite').onclick = () => runAIAction('rewrite');
+$('#aiShort').onclick = () => runAIAction('short');
+$('#aiReply').onclick = () => runAIAction('reply');
 let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});$('#installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else alert('Safari’de Paylaş düğmesine basıp “Ana Ekrana Ekle” seçeneğini kullan.');};
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 renderRecent();
