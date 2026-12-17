@@ -81,11 +81,68 @@ const getSnippets=()=>{try{return JSON.parse(localStorage.getItem('smarttype_sni
 function setSnippets(a){localStorage.setItem('smarttype_snippets',JSON.stringify(a));renderSnippets();renderRecent()}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function copyText(t,statusEl){if(!t.trim()){if(statusEl)statusEl.textContent='Önce bir metin gir.';return}try{await navigator.clipboard.writeText(t);if(statusEl)statusEl.textContent='Kopyalandı. İstediğin yere yapıştırabilirsin.'}catch{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();if(statusEl)statusEl.textContent='Kopyalama denendi.'}}
+const AI_API_URL = "https://smarttype-ai.mustafaerengursoytb.workers.dev";
+
+async function askAI(text, action, options = {}) {
+  const response = await fetch(AI_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      text,
+      action,
+      tone: options.tone || "samimi",
+      targetLanguage: options.targetLanguage || "İngilizce"
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Yapay zekâ isteği başarısız.");
+  }
+
+  return data.result;
+}
 function addSnippet(text){if(!text.trim())return;const a=getSnippets();a.unshift({id:Date.now(),text:text.trim()});setSnippets(a.slice(0,100))}
 function renderSnippets(){const a=getSnippets();$('#snippetList').innerHTML=a.length?a.map(x=>`<div class="snippet"><p>${esc(x.text)}</p><div class="row"><button data-copy="${x.id}">Kopyala</button><button data-delete="${x.id}">Sil</button></div></div>`).join(''):'<div class="empty">Henüz kayıt yok. İlk metnini yukarıdan ekle.</div>';$$('[data-copy]').forEach(b=>b.onclick=()=>{const x=getSnippets().find(x=>x.id==b.dataset.copy);if(x)copyText(x.text)});$$('[data-delete]').forEach(b=>b.onclick=()=>setSnippets(getSnippets().filter(x=>x.id!=b.dataset.delete)))}
 function renderRecent(){const a=getSnippets().slice(0,2);$('#recent').innerHTML=a.length?a.map(x=>`<div class="snippet"><p>${esc(x.text)}</p><button data-recent-copy="${x.id}">Kopyala</button></div>`).join(''):'Henüz kayıtlı metin yok.';$$('[data-recent-copy]').forEach(b=>b.onclick=()=>{const x=getSnippets().find(x=>x.id==b.dataset.recentCopy);if(x)copyText(x.text)})}
 $('#addSnippet').onclick=()=>{addSnippet($('#snippetInput').value);$('#snippetInput').value=''};
-$('#translateBtn').onclick=async()=>{const q=$('#translateInput').value.trim(),from=$('#sourceLang').value,to=$('#targetLang').value,st=$('#translateStatus');if(!q){st.textContent='Çevirmek için metin yaz.';return}if(from===to){$('#translateOutput').value=q;st.textContent='Kaynak ve hedef dil aynı.';return}st.textContent='Çevriliyor…';$('#translateBtn').disabled=true;try{const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+encodeURIComponent((from==='auto'?'tr':from)+'|'+to);const r=await fetch(url);if(!r.ok)throw Error('Servise ulaşılamadı');const d=await r.json();if(d.responseStatus!==200)throw Error(d.responseDetails||'Çeviri yapılamadı');$('#translateOutput').value=d.responseData.translatedText;st.textContent='Çeviri tamamlandı.'}catch(e){st.textContent='Çeviri şu anda yapılamadı. Bağlantını veya metin uzunluğunu kontrol et.'}finally{$('#translateBtn').disabled=false}};
+$('#translateBtn').onclick = async () => {
+  const q = $('#translateInput').value.trim();
+  const to = $('#targetLang').value;
+  const st = $('#translateStatus');
+
+  const languages = {
+    tr: "Türkçe",
+    en: "İngilizce",
+    de: "Almanca",
+    fr: "Fransızca",
+    es: "İspanyolca"
+  };
+
+  if (!q) {
+    st.textContent = "Çevirmek için metin yaz.";
+    return;
+  }
+
+  st.textContent = "Yapay zekâ çeviri yapıyor...";
+  $('#translateBtn').disabled = true;
+
+  try {
+    const result = await askAI(q, "translate", {
+      targetLanguage: languages[to]
+    });
+
+    $('#translateOutput').value = result;
+    st.textContent = "Çeviri tamamlandı.";
+  } catch (error) {
+    st.textContent = error.message;
+  } finally {
+    $('#translateBtn').disabled = false;
+  }
+};
 $('#copyTranslation').onclick=()=>copyText($('#translateOutput').value,$('#translateStatus'));$('#saveTranslation').onclick=()=>{addSnippet($('#translateOutput').value);$('#translateStatus').textContent='Çeviri panoya kaydedildi.'};
 $$('[data-transform]').forEach(b=>b.onclick=()=>{const t=$('#writerInput').value,op=b.dataset.transform;let out=t;if(op==='upper')out=t.toLocaleUpperCase('tr-TR');if(op==='lower')out=t.toLocaleLowerCase('tr-TR');if(op==='title')out=t.toLocaleLowerCase('tr-TR').replace(/(^|[\s.!?])(\p{L})/gu,(m,a,c)=>a+c.toLocaleUpperCase('tr-TR'));if(op==='trim')out=t.replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').trim();if(op==='short')out=t.split(/(?<=[.!?])\s+/).slice(0,2).join(' ');$('#writerOutput').value=out;$('#writerStatus').textContent='Dönüştürme tamamlandı.'});
 $('#copyWriter').onclick=()=>copyText($('#writerOutput').value,$('#writerStatus'));$('#saveWriter').onclick=()=>{addSnippet($('#writerOutput').value);$('#writerStatus').textContent='Metin panoya kaydedildi.'};
